@@ -95,6 +95,16 @@ DATABASE_URL=postgresql://postgres:<password>@localhost:5432/findit_test npm run
 
 Stop your own development server first: the test refuses to start if port 3000 is already used, so it can never write into your development database. The UI test is run by hand and is not part of the CI, because it needs a browser download and the CI already runs the unit, integration and API tests.
 
+### Client unit tests (Vitest)
+
+The React client has its own unit tests, with Vitest and Testing Library. The browser is simulated by jsdom and the API by a fake `fetch`, so no server and no database are needed. They check the API helper (`api.test.ts`: JSON and form-data bodies, token header, error mapping), a component (`AnnouncementCard.test.tsx`: text, link, photo, Found or Lost badge) and the access guard (`RequireAuth.test.tsx`: redirect to the sign-in page). The tests are written in the Arrange, Act, Assert order.
+
+```bash
+npm run test:client
+```
+
+They run in the CI, before the integration tests.
+
 ### Performance test (load test)
 
 `npm run test:perf` sends many requests at the same time (20 simultaneous connections for 10 seconds on each route, with autocannon) to the running API and checks two thresholds: no error answer, and 97.5 % of the requests answered in under 500 ms. It tests three read routes: the public gallery, the gallery with a keyword search, and the reference data. Only GET routes are used, so it never changes the data.
@@ -110,7 +120,8 @@ The thresholds are in `perf/load-test.mjs`; `CONNECTIONS`, `DURATION` and `API_U
 
 | Level | Tool | Number |
 |---|---|---|
-| Unit (database and emails replaced by mocks) | Jest | 349 tests |
+| Unit, server (database and emails replaced by mocks) | Jest | 349 tests |
+| Unit, client (API replaced by a fake fetch) | Vitest + Testing Library | 15 tests |
 | Integration (real PostgreSQL) | Jest + Supertest | 5 tests |
 | API | Postman | 15 requests, 26 assertions |
 | UI (real browser) | Playwright | 1 test |

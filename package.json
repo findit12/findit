@@ -10,7 +10,8 @@
     "test": "npm run test --prefix server",
     "test:cov": "npm run test:cov --prefix server",
     "test:e2e": "npm run migration:run --prefix server && playwright test",
-    "test:perf": "node perf/load-test.mjs"
+    "test:perf": "node perf/load-test.mjs",
+    "test:client": "npm run test --prefix client"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

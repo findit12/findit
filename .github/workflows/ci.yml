@@ -36,6 +36,8 @@ jobs:
       - run: npm run build
       - name: Test with coverage (fails under 80 % lines, statements, functions and 70 % branches)
         run: npm run test:cov --prefix server
+      - name: Client unit tests (Vitest, no server needed)
+        run: npm run test --prefix client
       - name: Integration tests on a real PostgreSQL database
         run: npm run test:integration --prefix server
         env:
