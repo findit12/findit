@@ -8,10 +8,12 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "test": "npm run test --prefix server",
-    "test:cov": "npm run test:cov --prefix server"
+    "test:cov": "npm run test:cov --prefix server",
+    "test:e2e": "npm run migration:run --prefix server && playwright test"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.63.0",
     "concurrently": "9.1.2",
     "eslint": "10.15.0",
     "eslint-plugin-react-hooks": "7.1.1",

@@ -81,6 +81,29 @@ The script applies the migrations, then runs Jest. The tests refuse to start if 
 
 This project uses PostgreSQL with TypeORM, as required by the course (NoSQL and plain JavaScript were excluded), so the MongoDB Atlas and Mongoose steps of Lab 7 were adapted: TypeORM entities play the role of the Mongoose models, `psql` replaces `mongosh`, and Jest replaces Vitest.
 
+### UI test (Playwright)
+
+One test drives the real application in a browser: a student creates an account, verifies it with the link of the email (read in `server/dev-emails`), signs in, declares a lost object and finds it in the public gallery. It uses the same kind of separate database as the integration tests (the name must end with `_test`) and starts the server and the client by itself.
+
+```bash
+# once: install the browser used by the test
+npx playwright install chromium
+
+# PowerShell: $env:DATABASE_URL="postgresql://postgres:<password>@localhost:5432/findit_test"
+DATABASE_URL=postgresql://postgres:<password>@localhost:5432/findit_test npm run test:e2e
+```
+
+Stop your own development server first: the test refuses to start if port 3000 is already used, so it can never write into your development database. The UI test is run by hand and is not part of the CI, because it needs a browser download and the CI already runs the unit, integration and API tests.
+
+### Test levels
+
+| Level | Tool | Number |
+|---|---|---|
+| Unit (database and emails replaced by mocks) | Jest | 349 tests |
+| Integration (real PostgreSQL) | Jest + Supertest | 5 tests |
+| API | Postman | 15 requests, 26 assertions |
+| UI (real browser) | Playwright | 1 test |
+
 ## Architecture & Migration Details
 
 - **Backend**: NestJS with strict TypeScript (`no .js` in source).
