@@ -63,7 +63,23 @@ npm run test --prefix server
 npm run test:cov --prefix server
 ```
 
-For continuous integration with a separate database, set `DATABASE_URL` in your test environment to point to a dedicated `findit_test` database.
+### Integration tests (Lab 7)
+
+The unit tests above replace the database with mocks. The integration tests send real HTTP requests (Supertest) through the whole application, down to a real PostgreSQL database: create an announcement, find it in the public list, edit it (403 for another user), delete it logically.
+
+They need their own database, so your development data is never touched:
+
+```bash
+# once: create the test database
+psql -U postgres -c "CREATE DATABASE findit_test;"
+
+# then (PowerShell: $env:DATABASE_URL="postgresql://postgres:<password>@localhost:5432/findit_test")
+DATABASE_URL=postgresql://postgres:<password>@localhost:5432/findit_test npm run test:integration --prefix server
+```
+
+The script applies the migrations, then runs Jest. The tests refuse to start if the database name does not end with `_test`, because they empty the tables of the users and announcements. The CI starts a PostgreSQL 16 service and runs the same command on every pull request.
+
+This project uses PostgreSQL with TypeORM, as required by the course (NoSQL and plain JavaScript were excluded), so the MongoDB Atlas and Mongoose steps of Lab 7 were adapted: TypeORM entities play the role of the Mongoose models, `psql` replaces `mongosh`, and Jest replaces Vitest.
 
 ## Architecture & Migration Details
 
