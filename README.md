@@ -95,6 +95,17 @@ DATABASE_URL=postgresql://postgres:<password>@localhost:5432/findit_test npm run
 
 Stop your own development server first: the test refuses to start if port 3000 is already used, so it can never write into your development database. The UI test is run by hand and is not part of the CI, because it needs a browser download and the CI already runs the unit, integration and API tests.
 
+### Performance test (load test)
+
+`npm run test:perf` sends many requests at the same time (20 simultaneous connections for 10 seconds on each route, with autocannon) to the running API and checks two thresholds: no error answer, and 97.5 % of the requests answered in under 500 ms. It tests three read routes: the public gallery, the gallery with a keyword search, and the reference data. Only GET routes are used, so it never changes the data.
+
+```bash
+npm run dev          # in one terminal
+npm run test:perf    # in another one
+```
+
+The thresholds are in `perf/load-test.mjs`; `CONNECTIONS`, `DURATION` and `API_URL` can be set as environment variables. Measured on a development machine with 60 announcements: between 575 and 1,810 requests per second, 97.5 % of the requests under 65 ms. Like the UI test, it is run by hand and is not part of the CI.
+
 ### Test levels
 
 | Level | Tool | Number |
@@ -103,6 +114,7 @@ Stop your own development server first: the test refuses to start if port 3000 i
 | Integration (real PostgreSQL) | Jest + Supertest | 5 tests |
 | API | Postman | 15 requests, 26 assertions |
 | UI (real browser) | Playwright | 1 test |
+| Performance (load) | autocannon | 3 routes, thresholds on errors and response time |
 
 ## Architecture & Migration Details
 

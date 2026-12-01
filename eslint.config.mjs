@@ -21,6 +21,8 @@ export default tseslint.config(
       'practice/**',
       // Measurement script that needs Playwright, which is not a dependency of the project.
       'scripts/**',
+      // Load test script (autocannon), plain Node.js outside the TypeScript source directories.
+      'perf/**',
     ],
   },
   js.configs.recommended,
